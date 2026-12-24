@@ -1,0 +1,4 @@
+.sucursal { width: auto; min-width: 13rem; }
+.celda-stock input { display: inline-block; width: 6rem; text-align: right; }
+.celda-stock .btn { margin-left: 0.375rem; vertical-align: middle; }
+@media (max-width: 575.98px) { .sucursal { width: 100%; } }

@@ -1,0 +1,5 @@
+:host { display: grid; place-items: center; min-height: 100dvh; padding: 1rem; }
+main { width: min(24rem, 100%); padding: 2rem; background: #fff; border: 1px solid var(--linea); border-radius: 0.375rem; }
+h1 { display: flex; align-items: center; gap: 0.625rem; }
+main > p { margin: 0.5rem 0 1.5rem; }
+.vencida { background: var(--ambar-suave); color: var(--ambar); border-radius: 0.375rem; padding: 0.625rem 0.875rem; }

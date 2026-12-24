@@ -1,0 +1,74 @@
+<div class="encabezado">
+  <h1>Clientes</h1>
+  <button type="button" class="btn btn-primary" (click)="abrir(null)"><app-icono nombre="mas" /> Nuevo cliente</button>
+</div>
+
+<div class="panel">
+  <div class="panel-cabecera">
+    <div class="buscador">
+      <app-icono nombre="buscar" />
+      <input type="search" class="form-control" placeholder="Buscar por nombre o correo" aria-label="Buscar clientes" (input)="clientes.filtro.set($any($event.target).value)" />
+    </div>
+  </div>
+  <app-estado-lista [cargando]="clientes.cargando()" [error]="clientes.error()" [vacia]="!clientes.visibles().length"
+    mensajeVacia="Ningún cliente coincide con la búsqueda." (reintentar)="clientes.recargar()">
+    <table class="tabla">
+      <thead><tr><th>Cliente</th><th>Dirección</th><th>Rol</th><th>Registro</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>
+        @for (cliente of clientes.visibles(); track cliente.idCliente) {
+          <tr [class.inactivo]="!cliente.activo">
+            <td class="principal"><div><strong>{{ cliente.nombre }} {{ cliente.apellidos }}</strong><div class="codigo">{{ cliente.correo }}</div></div></td>
+            <td data-etiqueta="Dirección">{{ cliente.direccion }}</td>
+            <td data-etiqueta="Rol">{{ cliente.rol }}</td>
+            <td data-etiqueta="Registro" class="text-nowrap">{{ cliente.fechaRegistro | date: 'd MMM y' }}</td>
+            <td data-etiqueta="Estado"><span class="etiqueta-estado" [class.activo]="cliente.activo" [class.inactivo]="!cliente.activo">{{ cliente.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="acciones">
+              <button type="button" class="btn btn-icono" title="Ver compras" [attr.aria-label]="'Ver compras de ' + cliente.nombre" (click)="verCompras(cliente)"><app-icono nombre="recibo" /></button>
+              <button type="button" class="btn btn-icono" title="Editar" [attr.aria-label]="'Editar a ' + cliente.nombre" (click)="abrir(cliente)"><app-icono nombre="editar" /></button>
+              <button type="button" class="btn btn-icono peligro" [title]="esPropia(cliente) ? 'No puedes desactivar tu propia cuenta' : 'Desactivar'" [disabled]="!cliente.activo || esPropia(cliente)" [attr.aria-label]="'Desactivar a ' + cliente.nombre" (click)="desactivar(cliente)"><app-icono nombre="desactivar" /></button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-estado-lista>
+</div>
+
+@if (editando() !== undefined) {
+  <app-modal [titulo]="editando() ? 'Editar cliente' : 'Nuevo cliente'" (cerrar)="editando.set(undefined)">
+    <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      @if (errorFormulario()) { <div class="aviso-error" role="alert">{{ errorFormulario() }}</div> }
+      <div class="dos">
+        <app-campo etiqueta="Nombre" [control]="form.controls.nombre"><input class="form-control" formControlName="nombre" autocomplete="off" /></app-campo>
+        <app-campo etiqueta="Apellidos" [control]="form.controls.apellidos"><input class="form-control" formControlName="apellidos" autocomplete="off" /></app-campo>
+      </div>
+      <app-campo etiqueta="Dirección" [control]="form.controls.direccion"><input class="form-control" formControlName="direccion" autocomplete="off" /></app-campo>
+      <app-campo etiqueta="Correo electrónico" [control]="form.controls.correo"><input type="email" class="form-control" formControlName="correo" autocomplete="off" /></app-campo>
+      <app-campo etiqueta="Contraseña" [control]="form.controls.contrasena" [ayuda]="editando() ? 'Déjala vacía para conservar la actual.' : 'Mínimo 8 caracteres.'">
+        <input type="password" class="form-control" formControlName="contrasena" autocomplete="new-password" />
+      </app-campo>
+      @if (!esPropia(editando())) {
+        <app-campo etiqueta="Rol" [control]="form.controls.rol" ayuda="Un administrador puede gestionar tiendas, artículos, inventario y clientes.">
+          <select class="form-select" formControlName="rol"><option value="Cliente">Cliente</option><option value="Administrador">Administrador</option></select>
+        </app-campo>
+        @if (editando()) {
+          <label class="form-check form-switch"><input type="checkbox" role="switch" class="form-check-input" formControlName="activo" /> Cuenta activa</label>
+        }
+      }
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secundario" (click)="editando.set(undefined)">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar cliente' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (historial(); as h) {
+  <app-modal [titulo]="'Compras de ' + h.cliente.nombre + ' ' + h.cliente.apellidos" [ancho]="true" (cerrar)="historial.set(null)">
+    @if (h.compras.length) {
+      <app-lista-compras [compras]="h.compras" />
+    } @else {
+      <p class="suave m-0">Este cliente aún no tiene compras.</p>
+    }
+  </app-modal>
+}

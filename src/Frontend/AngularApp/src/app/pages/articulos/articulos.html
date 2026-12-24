@@ -1,0 +1,66 @@
+<div class="encabezado">
+  <h1>Artículos</h1>
+  <button type="button" class="btn btn-primary" (click)="abrir(null)"><app-icono nombre="mas" /> Nuevo artículo</button>
+</div>
+
+<div class="panel">
+  <div class="panel-cabecera">
+    <div class="buscador">
+      <app-icono nombre="buscar" />
+      <input type="search" class="form-control" placeholder="Buscar por código o descripción" aria-label="Buscar artículos" (input)="articulos.filtro.set($any($event.target).value)" />
+    </div>
+  </div>
+  <app-estado-lista [cargando]="articulos.cargando()" [error]="articulos.error()" [vacia]="!articulos.visibles().length"
+    [mensajeVacia]="articulos.filtro() ? 'Ningún artículo coincide con la búsqueda.' : 'Crea el primer artículo para empezar a vender.'" (reintentar)="articulos.recargar()">
+    <table class="tabla">
+      <thead><tr><th>Artículo</th><th class="numero">Precio</th><th class="numero">Stock total</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>
+        @for (articulo of articulos.visibles(); track articulo.idArticulo) {
+          <tr [class.inactivo]="!articulo.activo">
+            <td class="principal">
+              <div class="articulo">
+                <app-imagen-articulo [url]="articulo.imagenUrl" />
+                <div><strong>{{ articulo.descripcion }}</strong><div class="codigo">{{ articulo.codigo }}</div></div>
+              </div>
+            </td>
+            <td class="numero" data-etiqueta="Precio">{{ articulo.precio | currency }}</td>
+            <td class="numero" data-etiqueta="Stock total">{{ articulo.stock }}</td>
+            <td data-etiqueta="Estado"><span class="etiqueta-estado" [class.activo]="articulo.activo" [class.inactivo]="!articulo.activo">{{ articulo.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="acciones">
+              <a class="btn btn-icono" routerLink="/inventario" [queryParams]="{ buscar: articulo.codigo }" title="Ver inventario" [attr.aria-label]="'Ver inventario de ' + articulo.descripcion"><app-icono nombre="inventario" /></a>
+              <button type="button" class="btn btn-icono" title="Editar" [attr.aria-label]="'Editar ' + articulo.descripcion" (click)="abrir(articulo)"><app-icono nombre="editar" /></button>
+              <button type="button" class="btn btn-icono peligro" title="Desactivar" [disabled]="!articulo.activo" [attr.aria-label]="'Desactivar ' + articulo.descripcion" (click)="desactivar(articulo)"><app-icono nombre="desactivar" /></button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-estado-lista>
+</div>
+
+@if (editando() !== undefined) {
+  <app-modal [titulo]="editando() ? 'Editar artículo' : 'Nuevo artículo'" (cerrar)="editando.set(undefined)">
+    <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      @if (errorFormulario()) { <div class="aviso-error" role="alert">{{ errorFormulario() }}</div> }
+      <div class="dos">
+        <app-campo etiqueta="Código" [control]="form.controls.codigo"><input class="form-control" formControlName="codigo" placeholder="TAZ-002" /></app-campo>
+        <app-campo etiqueta="Precio (MXN)" [control]="form.controls.precio"><input type="number" class="form-control" formControlName="precio" min="0.01" step="0.01" inputmode="decimal" /></app-campo>
+      </div>
+      <app-campo etiqueta="Descripción" [control]="form.controls.descripcion"><input class="form-control" formControlName="descripcion" /></app-campo>
+      <app-campo etiqueta="URL de la imagen (opcional)" [control]="form.controls.imagenUrl" ayuda="Una dirección https:// o una ruta del sitio, como /img/articulos/taza.svg">
+        <input class="form-control" formControlName="imagenUrl" />
+      </app-campo>
+      @if (form.controls.imagenUrl.value && form.controls.imagenUrl.valid) {
+        <app-imagen-articulo class="vista-previa" [url]="form.controls.imagenUrl.value" />
+      }
+      @if (editando()) {
+        <label class="form-check form-switch"><input type="checkbox" role="switch" class="form-check-input" formControlName="activo" /> Artículo a la venta</label>
+      }
+      <p class="suave m-0">El stock se captura por sucursal desde Inventario.</p>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secundario" (click)="editando.set(undefined)">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar artículo' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}

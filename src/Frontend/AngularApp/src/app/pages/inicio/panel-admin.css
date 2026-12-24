@@ -1,0 +1,16 @@
+.cifras { display: grid; grid-template-columns: 2fr repeat(3, 1fr); margin: 0 0 1.25rem; }
+.cifras > div { padding: 1rem 1.25rem; border-left: 1px solid var(--linea); }
+.cifras > div:first-child { border-left: 0; }
+dt { font-weight: 500; color: var(--tinta-2); font-size: 0.875rem; }
+dd { margin: 0.25rem 0 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ventas dd { font-size: 0.9375rem; font-weight: 500; }
+.ventas .precio { font-size: 1.25rem; margin-right: 0.375rem; }
+.columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
+.vacio { margin: 0; padding: 2rem 1rem; text-align: center; color: var(--tinta-2); }
+@media (max-width: 1199.98px) { .columnas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767.98px) {
+  .cifras { grid-template-columns: repeat(3, 1fr); }
+  .cifras > div { padding: 0.75rem 1rem; }
+  .cifras .ventas { grid-column: 1 / -1; border-bottom: 1px solid var(--linea); }
+  .cifras > div:nth-child(2) { border-left: 0; }
+}

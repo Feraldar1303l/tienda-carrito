@@ -1,0 +1,21 @@
+<main>
+  <h1><img src="favicon.svg" alt="" width="32" height="32" /> Mostrador</h1>
+  <p class="suave">Tiendas, artículos y compras en un solo lugar.</p>
+
+  <form class="formulario" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+    @if (error()) {
+      <div class="aviso-error" role="alert">{{ error() }}</div>
+    } @else if (sesion() === 'vencida') {
+      <div class="vencida" role="status">Tu sesión terminó. Inicia sesión de nuevo para continuar.</div>
+    }
+
+    <app-campo etiqueta="Correo electrónico" [control]="form.controls.correo">
+      <input type="email" class="form-control" formControlName="correo" autocomplete="username" autofocus />
+    </app-campo>
+    <app-campo etiqueta="Contraseña" [control]="form.controls.contrasena">
+      <input type="password" class="form-control" formControlName="contrasena" autocomplete="current-password" />
+    </app-campo>
+
+    <button type="submit" class="btn btn-primary" [disabled]="enviando()">{{ enviando() ? 'Entrando…' : 'Iniciar sesión' }}</button>
+  </form>
+</main>

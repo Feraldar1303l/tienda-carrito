@@ -1,0 +1,51 @@
+<div class="encabezado">
+  <h1>Tiendas</h1>
+  <button type="button" class="btn btn-primary" (click)="abrir(null)"><app-icono nombre="mas" /> Nueva tienda</button>
+</div>
+
+<div class="panel">
+  <div class="panel-cabecera">
+    <div class="buscador">
+      <app-icono nombre="buscar" />
+      <input type="search" class="form-control" placeholder="Buscar por sucursal o dirección" aria-label="Buscar tiendas" (input)="tiendas.filtro.set($any($event.target).value)" />
+    </div>
+  </div>
+  <app-estado-lista [cargando]="tiendas.cargando()" [error]="tiendas.error()" [vacia]="!tiendas.visibles().length"
+    [mensajeVacia]="tiendas.filtro() ? 'Ninguna tienda coincide con la búsqueda.' : 'Crea la primera sucursal para asignarle artículos.'" (reintentar)="tiendas.recargar()">
+    <table class="tabla">
+      <thead><tr><th>Sucursal</th><th>Dirección</th><th>Registro</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>
+        @for (tienda of tiendas.visibles(); track tienda.idTienda) {
+          <tr [class.inactivo]="!tienda.activo">
+            <td class="principal"><strong>{{ tienda.sucursal }}</strong></td>
+            <td data-etiqueta="Dirección">{{ tienda.direccion }}</td>
+            <td data-etiqueta="Registro">{{ tienda.fechaRegistro | date: 'd MMM y' }}</td>
+            <td data-etiqueta="Estado"><span class="etiqueta-estado" [class.activo]="tienda.activo" [class.inactivo]="!tienda.activo">{{ tienda.activo ? 'Activa' : 'Inactiva' }}</span></td>
+            <td class="acciones">
+              <a class="btn btn-icono" routerLink="/inventario" [queryParams]="{ tienda: tienda.idTienda }" title="Ver inventario" [attr.aria-label]="'Ver inventario de ' + tienda.sucursal"><app-icono nombre="inventario" /></a>
+              <button type="button" class="btn btn-icono" title="Editar" [attr.aria-label]="'Editar ' + tienda.sucursal" (click)="abrir(tienda)"><app-icono nombre="editar" /></button>
+              <button type="button" class="btn btn-icono peligro" title="Desactivar" [disabled]="!tienda.activo" [attr.aria-label]="'Desactivar ' + tienda.sucursal" (click)="desactivar(tienda)"><app-icono nombre="desactivar" /></button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-estado-lista>
+</div>
+
+@if (editando() !== undefined) {
+  <app-modal [titulo]="editando() ? 'Editar tienda' : 'Nueva tienda'" (cerrar)="editando.set(undefined)">
+    <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      @if (errorFormulario()) { <div class="aviso-error" role="alert">{{ errorFormulario() }}</div> }
+      <app-campo etiqueta="Nombre de la sucursal" [control]="form.controls.sucursal"><input class="form-control" formControlName="sucursal" /></app-campo>
+      <app-campo etiqueta="Dirección" [control]="form.controls.direccion"><input class="form-control" formControlName="direccion" /></app-campo>
+      @if (editando()) {
+        <label class="form-check form-switch"><input type="checkbox" role="switch" class="form-check-input" formControlName="activo" /> Tienda activa</label>
+      }
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secundario" (click)="editando.set(undefined)">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar tienda' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}

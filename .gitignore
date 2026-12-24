@@ -1,0 +1,17 @@
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+node_modules/
+dist/
+.angular/
+coverage/
+
+.env
+appsettings.*.local.json
+
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,42 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra-movil">
+  <button type="button" class="btn btn-icono" [attr.aria-expanded]="menuAbierto()" aria-controls="menu" aria-label="Menú" (click)="menuAbierto.set(!menuAbierto())">
+    <app-icono [nombre]="menuAbierto() ? 'cerrar' : 'menu'" [tamano]="22" />
+  </button>
+  <a routerLink="/inicio" class="marca">Mostrador</a>
+  <a routerLink="/carrito" class="btn btn-icono" [attr.aria-label]="'Carrito, ' + carrito.piezas() + ' piezas'">
+    <app-icono nombre="carrito" [tamano]="22" />
+    @if (carrito.piezas()) { <span class="contador">{{ carrito.piezas() }}</span> }
+  </a>
+</header>
+
+<aside id="menu" [class.abierto]="menuAbierto()">
+  <a routerLink="/inicio" class="marca"><img src="favicon.svg" alt="" width="28" height="28" /> Mostrador</a>
+
+  <nav aria-label="Principal">
+    <a routerLink="/inicio" routerLinkActive="actual" ariaCurrentWhenActive="page"><app-icono nombre="inicio" /> Inicio</a>
+    @for (enlace of compra; track enlace.ruta) {
+      <a [routerLink]="enlace.ruta" routerLinkActive="actual" ariaCurrentWhenActive="page">
+        <app-icono [nombre]="enlace.icono" /> {{ enlace.texto }}
+        @if (enlace.ruta === '/carrito' && carrito.piezas()) { <span class="contador">{{ carrito.piezas() }}</span> }
+      </a>
+    }
+    @if (auth.esAdmin()) {
+      <p class="grupo">Administración</p>
+      @for (enlace of administracion; track enlace.ruta) {
+        <a [routerLink]="enlace.ruta" routerLinkActive="actual" ariaCurrentWhenActive="page"><app-icono [nombre]="enlace.icono" /> {{ enlace.texto }}</a>
+      }
+    }
+  </nav>
+
+  <div class="cuenta">
+    <div>
+      <strong>{{ auth.perfil()?.nombre }}</strong>
+      <span class="suave">{{ auth.perfil()?.correo }}</span>
+    </div>
+    <button type="button" class="btn btn-icono" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="auth.cerrar()"><app-icono nombre="salir" /></button>
+  </div>
+</aside>
+
+<main id="contenido" tabindex="-1"><router-outlet /></main>

@@ -1,0 +1,47 @@
+<div class="encabezado">
+  <h1>Carrito</h1>
+  @if (detalles().length) { <button type="button" class="btn btn-secundario" [disabled]="ocupado()" (click)="vaciar()">Vaciar carrito</button> }
+</div>
+
+<app-estado-lista [cargando]="cargando()" [error]="error()" (reintentar)="cargar()">
+  @if (store.carrito(); as carrito) {
+    @let totalTexto = carrito.total | currency;
+    @if (detalles().length) {
+      <div class="columnas">
+        <ul class="panel renglones">
+          @for (d of detalles(); track d.idDetalle) {
+            <li>
+              <app-imagen-articulo [url]="d.imagenUrl" />
+              <div class="datos">
+                <strong>{{ d.descripcion }}</strong>
+                <span class="suave">Sucursal {{ d.sucursal }}, {{ d.precioUnitario | currency }} c/u</span>
+                @if (!d.disponible) {
+                  <span class="etiqueta-estado agotado">{{ d.stockDisponible ? 'Solo quedan ' + d.stockDisponible : 'Ya no está disponible' }}</span>
+                }
+              </div>
+              <input #cantidad type="number" class="form-control form-control-sm" min="1" [max]="d.stockDisponible" step="1" required [value]="d.cantidad" [disabled]="ocupado()"
+                [attr.aria-label]="'Cantidad de ' + d.descripcion" (change)="cambiarCantidad(d, cantidad)" />
+              <strong class="numero">{{ d.subtotal | currency }}</strong>
+              <button type="button" class="btn btn-icono peligro" title="Quitar" [disabled]="ocupado()" [attr.aria-label]="'Quitar ' + d.descripcion" (click)="quitar(d)"><app-icono nombre="quitar" /></button>
+            </li>
+          }
+        </ul>
+
+        <section class="panel total" aria-label="Total de la compra">
+          <div><span>Total, {{ carrito.piezas }} {{ carrito.piezas === 1 ? 'pieza' : 'piezas' }}</span><span class="precio">{{ carrito.total | currency }}</span></div>
+          @if (hayNoDisponibles()) {
+            <p class="aviso-error">Ajusta o quita los artículos sin existencia suficiente para continuar.</p>
+          }
+          <button type="button" class="btn btn-primary" [disabled]="ocupado() || hayNoDisponibles()" (click)="confirmar(carrito.total, totalTexto)">{{ ocupado() ? 'Procesando…' : 'Confirmar compra' }}</button>
+          <p class="suave nota">El inventario se descuenta al confirmar. Agregar al carrito no aparta piezas.</p>
+        </section>
+      </div>
+    } @else {
+      <div class="panel vacio">
+        <app-icono nombre="carrito" [tamano]="36" />
+        <p>Tu carrito está vacío.</p>
+        <a routerLink="/catalogo" class="btn btn-primary">Ver catálogo</a>
+      </div>
+    }
+  }
+</app-estado-lista>

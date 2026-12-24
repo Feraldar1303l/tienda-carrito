@@ -1,0 +1,70 @@
+name: gestion-tiendas
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Copia .env.example como .env antes de iniciar}
+    ports:
+      - "127.0.0.1:${SQL_PORT:-14333}:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    networks: [datos]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    environment:
+      ConnectionStrings__GestionTiendas: Server=sqlserver;Database=GestionTiendas;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True
+      Jwt__Clave: ${JWT_CLAVE:?Copia .env.example como .env antes de iniciar}
+      Jwt__MinutosVigencia: ${JWT_MINUTOS:-60}
+      BaseDatos__InicializarAlArrancar: "true"
+      Swagger__Habilitado: "true"
+      Cors__Origenes__0: http://localhost:4200
+    ports:
+      - "${API_PORT:-5080}:8080"
+    networks: [datos, web]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    networks: [web]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  datos:
+  web:
+
+volumes:
+  sqldata:

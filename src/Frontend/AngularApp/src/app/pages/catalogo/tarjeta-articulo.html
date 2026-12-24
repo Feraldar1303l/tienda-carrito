@@ -1,0 +1,27 @@
+<article [class.agotado]="!hayExistencia()">
+  <app-imagen-articulo [url]="articulo().imagenUrl" />
+  <div class="datos">
+    <h2>{{ articulo().descripcion }}</h2>
+    <span class="precio">{{ articulo().precio | currency }}</span>
+  </div>
+
+  @if (hayExistencia()) {
+    <select class="form-select form-select-sm" [attr.aria-label]="'Sucursal para ' + articulo().descripcion" (change)="idTienda.set(+$any($event.target).value)">
+      @for (s of articulo().sucursales; track s.idTienda) {
+        <option [value]="s.idTienda" [selected]="s.idTienda === idTienda()" [disabled]="s.stock === 0">{{ s.sucursal }}: {{ s.stock ? s.stock + ' disponibles' : 'agotado' }}</option>
+      }
+    </select>
+    <div class="agregar">
+      <input type="number" class="form-control form-control-sm" min="1" [max]="disponibles()" step="1" [value]="cantidad()" [disabled]="!disponibles()"
+        [attr.aria-label]="'Cantidad de ' + articulo().descripcion" (input)="cantidad.set($any($event.target).valueAsNumber)" (keydown.enter)="agregar()" />
+      <button type="button" class="btn btn-sm btn-primary" [disabled]="!cantidadValida() || agregando()" (click)="agregar()">{{ agregando() ? 'Agregando…' : 'Agregar' }}</button>
+    </div>
+    @if (!disponibles()) {
+      <p class="nota">Ya tienes todas las piezas de esta sucursal en tu carrito.</p>
+    } @else if (!cantidadValida()) {
+      <p class="nota">Elige entre 1 y {{ disponibles() }}.</p>
+    }
+  } @else {
+    <p class="sin-existencia"><span class="etiqueta-estado agotado">Agotado</span></p>
+  }
+</article>

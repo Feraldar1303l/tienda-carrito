@@ -1,0 +1,77 @@
+<div class="encabezado">
+  <h1>Inventario por sucursal</h1>
+  <button type="button" class="btn btn-primary" (click)="abrirAsignacion()"><app-icono nombre="mas" /> Asignar artículo</button>
+</div>
+
+<div class="panel">
+  <div class="panel-cabecera">
+    <div class="buscador">
+      <app-icono nombre="buscar" />
+      <input type="search" class="form-control" placeholder="Buscar por código o descripción" aria-label="Buscar en inventario" [value]="existencias.filtro()" (input)="existencias.filtro.set($any($event.target).value)" />
+    </div>
+    <select class="form-select sucursal" aria-label="Sucursal" (change)="idTienda.set(+$any($event.target).value)">
+      <option value="0" [selected]="!idTienda()">Todas las sucursales</option>
+      @for (t of tiendas.datos(); track t.idTienda) {
+        <option [value]="t.idTienda" [selected]="t.idTienda === idTienda()">{{ t.sucursal }}{{ t.activo ? '' : ' (inactiva)' }}</option>
+      }
+    </select>
+  </div>
+  <app-estado-lista [cargando]="existencias.cargando()" [error]="existencias.error()" [vacia]="!filas().length"
+    mensajeVacia="No hay artículos asignados con estos filtros. Usa “Asignar artículo” para agregar uno a una sucursal." (reintentar)="existencias.recargar()">
+    <table class="tabla">
+      <thead><tr><th>Artículo</th><th>Sucursal</th><th>Estado</th><th class="numero">Stock</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>
+        @for (e of filas(); track e.idTienda + '-' + e.idArticulo) {
+          <tr>
+            <td class="principal"><div><strong>{{ e.descripcion }}</strong><div class="codigo">{{ e.codigo }}</div></div></td>
+            <td data-etiqueta="Sucursal">{{ e.sucursal }}</td>
+            <td data-etiqueta="Estado">
+              @if (e.stock === 0) { <span class="etiqueta-estado agotado">Agotado</span> }
+              @else if (e.stock <= 5) { <span class="etiqueta-estado bajo">Por resurtir</span> }
+              @else { <span class="etiqueta-estado activo">Disponible</span> }
+            </td>
+            <td class="numero celda-stock" data-etiqueta="Stock">
+              @if (enEdicion(e)) {
+                <input #stock type="number" class="form-control form-control-sm" min="0" max="1000000" step="1" required autofocus [value]="edicion()!.valor" [attr.aria-label]="'Nuevo stock de ' + e.descripcion"
+                  (keydown.enter)="guardarStock(stock)" (keydown.escape)="edicion.set(null)" />
+                <button type="button" class="btn btn-sm btn-primary" [disabled]="guardando()" (click)="guardarStock(stock)">Guardar</button>
+                <button type="button" class="btn btn-sm btn-icono" aria-label="Cancelar" (click)="edicion.set(null)"><app-icono nombre="cerrar" [tamano]="16" /></button>
+              } @else {
+                <strong>{{ e.stock }}</strong>
+              }
+            </td>
+            <td class="acciones">
+              <button type="button" class="btn btn-icono" title="Ajustar stock" [attr.aria-label]="'Ajustar stock de ' + e.descripcion + ' en ' + e.sucursal" (click)="editar(e)"><app-icono nombre="editar" /></button>
+              <button type="button" class="btn btn-icono peligro" [title]="e.stock ? 'Ajusta el stock a cero para poder quitarlo' : 'Quitar de la sucursal'" [disabled]="e.stock > 0" [attr.aria-label]="'Quitar ' + e.descripcion + ' de ' + e.sucursal" (click)="quitar(e)"><app-icono nombre="quitar" /></button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-estado-lista>
+</div>
+
+@if (asignando()) {
+  <app-modal titulo="Asignar artículo a sucursal" (cerrar)="asignando.set(false)">
+    <form class="formulario" [formGroup]="form" (ngSubmit)="asignar()" novalidate>
+      @if (errorFormulario()) { <div class="aviso-error" role="alert">{{ errorFormulario() }}</div> }
+      <app-campo etiqueta="Sucursal" [control]="form.controls.idTienda">
+        <select class="form-select" formControlName="idTienda" (change)="form.controls.idArticulo.reset()">
+          <option [ngValue]="null" disabled>Elige una sucursal</option>
+          @for (t of tiendasActivas(); track t.idTienda) { <option [ngValue]="t.idTienda">{{ t.sucursal }}</option> }
+        </select>
+      </app-campo>
+      <app-campo etiqueta="Artículo" [control]="form.controls.idArticulo" ayuda="Solo aparecen los que la sucursal aún no tiene.">
+        <select class="form-select" formControlName="idArticulo">
+          <option [ngValue]="null" disabled>Elige un artículo</option>
+          @for (a of articulosDisponibles(); track a.idArticulo) { <option [ngValue]="a.idArticulo">{{ a.descripcion }} ({{ a.codigo }})</option> }
+        </select>
+      </app-campo>
+      <app-campo etiqueta="Stock inicial" [control]="form.controls.stock"><input type="number" class="form-control" formControlName="stock" min="0" step="1" /></app-campo>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secundario" (click)="asignando.set(false)">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Asignar artículo' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}

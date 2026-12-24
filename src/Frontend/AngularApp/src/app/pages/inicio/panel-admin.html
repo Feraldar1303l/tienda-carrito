@@ -1,0 +1,60 @@
+<div class="encabezado">
+  <h1>Resumen de operación</h1>
+  <a routerLink="/inventario" class="btn btn-secundario">Ver inventario</a>
+</div>
+
+<app-estado-lista [cargando]="consulta.cargando()" [error]="consulta.error()" (reintentar)="consulta.recargar()">
+  @if (resumen(); as r) {
+    <dl class="cifras panel">
+      <div class="ventas">
+        <dt>Ventas del mes</dt>
+        <dd><span class="precio">{{ r.ventasDelMes | currency }}</span> en {{ r.comprasDelMes }} {{ r.comprasDelMes === 1 ? 'compra' : 'compras' }}</dd>
+      </div>
+      <div><dt>Tiendas activas</dt><dd>{{ r.tiendasActivas }}</dd></div>
+      <div><dt>Artículos a la venta</dt><dd>{{ r.articulosActivos }}</dd></div>
+      <div><dt>Clientes activos</dt><dd>{{ r.clientesActivos }}</dd></div>
+    </dl>
+
+    <div class="columnas">
+      <section class="panel">
+        <div class="panel-cabecera"><h2>Por resurtir</h2><span class="suave">5 piezas o menos</span></div>
+        @if (r.existenciasBajas.length) {
+          <table class="tabla">
+            <thead><tr><th>Artículo</th><th>Sucursal</th><th class="numero">Stock</th></tr></thead>
+            <tbody>
+              @for (e of r.existenciasBajas; track e.idTienda + '-' + e.idArticulo) {
+                <tr>
+                  <td class="principal"><a routerLink="/inventario" [queryParams]="{ buscar: e.codigo }">{{ e.descripcion }}</a></td>
+                  <td data-etiqueta="Sucursal">{{ e.sucursal }}</td>
+                  <td class="numero" data-etiqueta="Stock"><span class="etiqueta-estado" [class.agotado]="e.stock === 0" [class.bajo]="e.stock > 0">{{ e.stock || 'Agotado' }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="vacio">Todas las sucursales tienen existencia suficiente.</p>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-cabecera"><h2>Compras recientes</h2></div>
+        @if (r.comprasRecientes.length) {
+          <table class="tabla">
+            <thead><tr><th>Cliente</th><th>Fecha</th><th class="numero">Total</th></tr></thead>
+            <tbody>
+              @for (c of r.comprasRecientes; track c.idCompra) {
+                <tr>
+                  <td class="principal"><div>{{ c.cliente }}<div class="codigo">#{{ c.idCompra }}, {{ c.piezas }} {{ c.piezas === 1 ? 'pieza' : 'piezas' }}</div></div></td>
+                  <td data-etiqueta="Fecha">{{ c.fechaCompra | date: 'd MMM, HH:mm' }}</td>
+                  <td class="numero" data-etiqueta="Total">{{ c.total | currency }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="vacio">Aún no hay compras registradas.</p>
+        }
+      </section>
+    </div>
+  }
+</app-estado-lista>

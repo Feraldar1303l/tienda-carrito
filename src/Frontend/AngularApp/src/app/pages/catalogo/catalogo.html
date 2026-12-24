@@ -1,0 +1,20 @@
+<div class="encabezado">
+  <h1>Catálogo</h1>
+  <div class="filtros">
+    <div class="buscador">
+      <app-icono nombre="buscar" />
+      <input type="search" class="form-control" placeholder="Buscar artículo" aria-label="Buscar en el catálogo" (input)="buscar.set($any($event.target).value)" />
+    </div>
+    <select class="form-select" aria-label="Sucursal" (change)="idTienda.set(+$any($event.target).value || null)">
+      <option value="0">Todas las sucursales</option>
+      @for (s of sucursales(); track s.idTienda) { <option [value]="s.idTienda">{{ s.sucursal }}</option> }
+    </select>
+  </div>
+</div>
+
+<app-estado-lista [cargando]="cargando()" [error]="error()" [vacia]="!articulos().length"
+  mensajeVacia="Ningún artículo coincide. Prueba con otra palabra u otra sucursal." (reintentar)="recargar()">
+  <div class="rejilla">
+    @for (articulo of articulos(); track articulo.idArticulo) { <app-tarjeta-articulo [articulo]="articulo" /> }
+  </div>
+</app-estado-lista>
